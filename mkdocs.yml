@@ -1,0 +1,8 @@
+site_name: vitrine-frontend
+site_description: Frontend React de vitrine
+nav:
+  - Visao geral: index.md
+  - Esteira: esteira.md
+  - Operacao: operacao.md
+plugins:
+  - techdocs-core

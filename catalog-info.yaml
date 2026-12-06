@@ -1,0 +1,28 @@
+# O System e a API sao declarados no repositorio do BFF.
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: vitrine-frontend
+  description: Frontend React de vitrine
+  annotations:
+    github.com/project-slug: marciozampiron/vitrine-frontend
+    backstage.io/kubernetes-id: vitrine
+    # Aba "Jenkins": builds do pipeline multibranch deste repositorio.
+    jenkins.io/job-full-name: poc-golden-path/vitrine-frontend
+    # Aba "Docs": mkdocs.yml + docs/ deste repositorio.
+    backstage.io/techdocs-ref: dir:.
+  tags: [react, frontend, golden-path]
+  links:
+    - url: http://vitrine.localhost:8088
+      title: Abrir aplicacao
+      icon: web
+    - url: http://localhost:8080/job/poc-golden-path/job/vitrine-frontend/
+      title: Esteira no Jenkins
+      icon: dashboard
+spec:
+  type: website
+  lifecycle: experimental
+  owner: group:default/guests
+  system: vitrine
+  consumesApis: [vitrine-api]
+  dependsOn: [component:default/vitrine-bff]

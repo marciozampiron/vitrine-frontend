@@ -1,0 +1,50 @@
+# A imagem aqui e so um nome logico. O `make deploy` gera um overlay que a
+# troca por <registry>/<nome>:<commit> (kustomize `images`).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vitrine-frontend
+  labels: {backstage.io/kubernetes-id: "vitrine"}
+spec:
+  # Sem `replicas`: a escala definida pelo portal (template "Escalar
+  # aplicacao") sobrevive aos proximos deploys da esteira. Padrao do k8s = 1.
+  selector: {matchLabels: {app: "vitrine-frontend"}}
+  template:
+    metadata:
+      labels: {app: "vitrine-frontend", backstage.io/kubernetes-id: "vitrine"}
+    spec:
+      containers:
+        - name: frontend
+          image: vitrine-frontend
+          imagePullPolicy: IfNotPresent
+          # Service criado pelo repositorio vitrine-bff.
+          env: [{name: BFF_HOST, value: "vitrine-bff"}]
+          ports: [{containerPort: 8080}]
+          readinessProbe: {httpGet: {path: /, port: 8080}}
+          resources: {requests: {cpu: 50m, memory: 32Mi}, limits: {memory: 128Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vitrine-frontend
+  labels: {backstage.io/kubernetes-id: "vitrine"}
+spec:
+  selector: {app: "vitrine-frontend"}
+  ports: [{port: 80, targetPort: 8080}]
+---
+# Publica a aplicacao em http://vitrine.localhost:8088 (ingress-nginx
+# do Minikube + `make port-forward` na plataforma).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: vitrine-frontend
+  labels: {backstage.io/kubernetes-id: "vitrine"}
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: vitrine.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: "vitrine-frontend", port: {number: 80}}}
