@@ -1,0 +1,19 @@
+flowchart LR
+  user(["👤 Navegador"]) -->|"vitrine.localhost:8088"| ing["Ingress<br/>ingress-nginx<br/>host vitrine.localhost"]
+  subgraph apps["namespace apps"]
+    direction LR
+    ing --> svcf["Service<br/>vitrine-frontend :80"]
+    svcf --> fe["Pod vitrine-frontend<br/>nginx :8080<br/>React (Vite) estático"]
+    fe -->|"/api/*<br/>proxy_pass"| svcb["Service<br/>vitrine-bff :3001"]
+    svcb --> bff["Pod vitrine-bff<br/>Node 22 + Express :3001"]
+  end
+  subgraph plat["namespace platform-poc"]
+    direction TB
+    bs["Backstage<br/>portal + catálogo"]
+    jk["Jenkins<br/>esteira como código"]
+    reg[("Registry<br/>10.96.0.50:5000")]
+  end
+  jk -->|"push da imagem"| reg
+  jk -->|"make deploy<br/>(kustomize)"| apps
+  reg -.->|"pull"| apps
+  bs -.->|"lê pods e logs<br/>escala · rollback · remove"| apps

@@ -1,8 +1,14 @@
 site_name: vitrine-frontend
-site_description: Frontend React de vitrine
+site_description: "Frontend React + nginx da vitrine: arquitetura, estados, logs, esteira e operação"
 nav:
-  - Visao geral: index.md
+  - Visão geral: index.md
+  - Arquitetura: arquitetura.md
+  - Tela e estados: estados.md
+  - Logs: logs.md
+  - Desenvolvimento: desenvolvimento.md
   - Esteira: esteira.md
-  - Operacao: operacao.md
+  - Operação: operacao.md
+  - Histórico: historico.md
+  - Decisões: decisoes.md
 plugins:
   - techdocs-core
