@@ -1,0 +1,14 @@
+stateDiagram-v2
+  direction LR
+  state "Carregando..." as Carregando
+  state "Mensagem do BFF" as Conectado
+  state "BFF indisponivel" as Indisponivel
+  [*] --> Carregando: React monta o App
+  Carregando --> Conectado: GET /api/hello → 200 JSON
+  Carregando --> Indisponivel: erro de rede, 502 ou JSON inválido
+  Indisponivel --> Carregando: usuário recarrega a página
+  Conectado --> Carregando: usuário recarrega a página
+  note right of Conectado
+    "Frontend conectado ao
+    BFF de vitrine 🚀 — v3"
+  end note

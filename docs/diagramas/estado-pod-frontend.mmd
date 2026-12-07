@@ -1,0 +1,24 @@
+stateDiagram-v2
+  state "Pending" as Pending
+  state "Entrypoint da imagem nginx" as Entrypoint
+  state "nginx rodando, fora do Service" as NaoPronto
+  state "Pronto (recebe tráfego)" as Pronto
+  state "Encerrando" as Encerrando
+  [*] --> Pending: rollout, escala ou rollback cria o pod
+  Pending --> Entrypoint: imagem baixada do registry
+  state Entrypoint {
+    direction LR
+    state "envsubst" as Envsubst
+    state "90-motivacao.sh" as Motivacao
+    [*] --> Envsubst
+    Envsubst --> Motivacao: default.conf com BFF_HOST
+    Motivacao --> [*]: boas-vindas no log + loop de frases
+  }
+  Entrypoint --> NaoPronto: nginx escuta na porta 8080
+  NaoPronto --> Pronto: readinessProbe GET / → 200 (kube-probe fora do log)
+  note right of Pronto
+    cada acesso vira 1 linha de log
+    com uma frase de motivação
+  end note
+  Pronto --> Encerrando: sinal de parada (novo deploy, escala, remoção)
+  Encerrando --> [*]
